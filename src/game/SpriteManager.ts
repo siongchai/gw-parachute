@@ -111,7 +111,7 @@ export type DrawOptions = {
 };
 
 const BASE_PATH = "/sprites/";
-const SPRITE_CACHE_BUST = "20260823-hang-swing";
+const SPRITE_CACHE_BUST = "20260823-hang-swing-v3";
 const HELICOPTER_HIRES = [
   "helicopter/heli_hires_0.png",
   "helicopter/heli_hires_1.png",

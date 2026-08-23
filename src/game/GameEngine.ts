@@ -283,11 +283,29 @@ export class GameEngine {
   private tryPalmSnag(p: Parachutist, settings: DifficultySettings): void {
     if (!p.shouldRollPalmSnag()) return;
     if (Math.random() >= settings.palmSnagChance) return;
-    const delay =
-      settings.palmDropMinMs +
-      Math.random() * (settings.palmDropMaxMs - settings.palmDropMinMs);
+    const { hangMs, swingMs } = this.rollPalmHang();
     const hang = this.palms[1].getHangPoint();
-    p.stickOnPalm(delay, hang.x, hang.y);
+    p.stickOnPalm(hangMs, hang.x, hang.y, swingMs);
+  }
+
+  /** Random left-right swing count and tempo before the jumper drops. */
+  private rollPalmHang(): { hangMs: number; swingMs: number } {
+    const swingMs = 260 + Math.random() * 140;
+    const roll = Math.random();
+    let cycles: number;
+    if (roll < 0.18) cycles = 0;
+    else if (roll < 0.42) cycles = 1;
+    else if (roll < 0.68) cycles = 2;
+    else if (roll < 0.86) cycles = 3;
+    else if (roll < 0.95) cycles = 4;
+    else cycles = 5;
+
+    if (cycles === 0) {
+      return { hangMs: 160 + Math.random() * 340, swingMs };
+    }
+
+    const hangMs = cycles * 2 * swingMs + Math.random() * swingMs;
+    return { hangMs, swingMs };
   }
 
   private beginMissSequence(lane: Lane): void {

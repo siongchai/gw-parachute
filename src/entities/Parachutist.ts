@@ -11,10 +11,10 @@ import type { SpriteId, SpriteManager } from "../game/SpriteManager";
 const HANG_SWING_FRAMES: SpriteId[] = ["hang_swing_0", "hang_swing_1"];
 /** Canopy apex in each swing sprite — both poses pivot from this pixel. */
 const HANG_SWING_APEX = [
-  { x: 20, y: 0 },
-  { x: 2, y: 0 },
+  { x: 13, y: 0 },
+  { x: 1, y: 0 },
 ] as const;
-const HANG_SWING_MS = 340;
+const HANG_SWING_MS_DEFAULT = 340;
 
 let nextId = 1;
 
@@ -37,6 +37,7 @@ export class Parachutist {
   private stuckTimer = 0;
   private hangFrame = 0;
   private hangAnimTimer = 0;
+  private hangSwingMs = HANG_SWING_MS_DEFAULT;
   private hangAnchorX = 0;
   private palmSnagChecked = false;
 
@@ -98,8 +99,8 @@ export class Parachutist {
 
     if (this.state === "STUCK_ON_PALM") {
       this.hangAnimTimer += dt;
-      if (this.hangAnimTimer >= HANG_SWING_MS) {
-        this.hangAnimTimer -= HANG_SWING_MS;
+      if (this.hangAnimTimer >= this.hangSwingMs) {
+        this.hangAnimTimer -= this.hangSwingMs;
         this.hangFrame = (this.hangFrame + 1) % HANG_SWING_FRAMES.length;
       }
 
@@ -154,14 +155,15 @@ export class Parachutist {
     this.remove = true;
   }
 
-  stickOnPalm(delayMs: number, x: number, y: number): void {
+  stickOnPalm(hangMs: number, x: number, y: number, swingMs = HANG_SWING_MS_DEFAULT): void {
     this.state = "STUCK_ON_PALM";
-    this.stuckTimer = delayMs;
+    this.stuckTimer = hangMs;
+    this.hangSwingMs = swingMs;
     this.hangAnchorX = x;
     this.cx = x;
     this.y = y;
-    this.hangFrame = 0;
-    this.hangAnimTimer = 0;
+    this.hangFrame = Math.floor(Math.random() * HANG_SWING_FRAMES.length);
+    this.hangAnimTimer = Math.random() * swingMs;
     this.atCatch = false;
   }
 

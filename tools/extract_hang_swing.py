@@ -9,7 +9,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "public/sprites/parachutist")
-LCD_H = 32
+LCD_H = 22
 HIRES_SCALE = 3
 INK_CUT = 140
 SUPERSAMPLE = 4
