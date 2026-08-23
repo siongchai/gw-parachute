@@ -692,8 +692,8 @@ body {
 
 .lcd-digit {
   display: block;
+  flex: 0 0 auto;
   height: var(--lcd-digit-h);
-  width: calc(var(--lcd-digit-h) * 11 / 16);
   background: currentColor;
   mask-repeat: no-repeat;
   mask-position: center;

@@ -56,8 +56,15 @@ export class MissSplash {
   registered = false;
   private timer = 0;
 
-  constructor(lane: Lane) {
+  constructor(lane: Lane, initialTimer = 0) {
     this.lane = lane;
+    this.timer = initialTimer;
+  }
+
+  /** Freeze animation at a specific frame (for screenshot capture). */
+  static atFrame(frameIndex: number, lane: Lane = 1): MissSplash {
+    const clamped = Math.max(0, Math.min(FRAMES.length - 1, frameIndex));
+    return new MissSplash(lane, clamped * MISS_SPLASH_FRAME_MS + 1);
   }
 
   update(dt: number): void {

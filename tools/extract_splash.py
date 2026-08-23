@@ -16,6 +16,8 @@ MOCKUP = os.path.join(ROOT, "LCD mockup.jpg")
 OUT = os.path.join(ROOT, "public/sprites/splash")
 LCD_W = 22
 HIRES_SCALE = 3
+GAME_SCALE = 1.5
+GAME_LCD_W = round(22 * GAME_SCALE)
 INK_CUT = 140
 SUPERSAMPLE = 4
 GAME_W = 164
@@ -208,25 +210,40 @@ def extract_overlay(index: int) -> tuple[Image.Image, int, int, int]:
     return clean, cw, ch, lcd_h
 
 
+def game_lcd_size(crop_w, crop_h):
+    h = max(1, round(crop_h * GAME_LCD_W / crop_w))
+    return GAME_LCD_W, h
+
+
+def save_splash_pair(clean, index: int) -> tuple[int, int, int, int]:
+    """Save hi-res hires PNG + LCD-sized splash PNG used as fallback in-game."""
+    cw, ch = clean.size
+    game_w, game_h = game_lcd_size(cw, ch)
+    lcd = downsample_lcd(clean, game_w, game_h)
+    lcd.save(os.path.join(OUT, f"splash_{index}.png"))
+    clean.save(os.path.join(OUT, f"splash_hires_{index}.png"))
+    return cw, ch, game_w, game_h
+
+
 def rebuild_hires_from_source(index: int) -> tuple[int, int]:
     """Extract sprite ink from splash_N.png or root overlay → splash_hires_N.png."""
     overlay = root_source_path(index)
     if overlay:
         clean, cw, ch, _ = extract_overlay(index)
     else:
-        src_path = os.path.join(OUT, f"splash_{index}.png")
+        src_path = os.path.join(OUT, f"splash_hires_{index}.png")
         if not os.path.isfile(src_path):
-            raise FileNotFoundError(f"Missing hi-res source: {src_path}")
+            src_path = os.path.join(OUT, f"splash_{index}.png")
+        if not os.path.isfile(src_path):
+            raise FileNotFoundError(f"Missing hi-res source: splash_{index}.png")
         src = Image.open(src_path).convert("RGBA")
         w, h = src.size
-        if w > LCD_W * 4 or h > LCD_W * 4:
+        if w > GAME_LCD_W * 4 or h > GAME_LCD_W * 4:
             minx, miny, maxx, maxy = content_bbox(src)
             src = src.crop((minx, miny, maxx + 1, maxy + 1))
         clean = clean_ink(src)
         cw, ch = clean.size
-    hires_path = os.path.join(OUT, f"splash_hires_{index}.png")
-    clean.save(hires_path)
-    clean.save(os.path.join(OUT, f"splash_{index}.png"))
+    save_splash_pair(clean, index)
     return cw, ch
 
 
@@ -248,26 +265,27 @@ def main():
         x = lane_x(lane)
 
         if root_source_path(i):
-            clean, cw, ch, lcd_h = extract_overlay(i)
-            clean.save(os.path.join(OUT, f"splash_{i}.png"))
-            clean.save(os.path.join(OUT, f"splash_hires_{i}.png"))
+            clean, cw, ch, _ = extract_overlay(i)
+            cw, ch, game_w, game_h = save_splash_pair(clean, i)
             hires_w, hires_h = cw, ch
+            lcd_h = game_h
             source = f"splash {i}.png"
         else:
             col = sheet.crop((i * col_w, 0, (i + 1) * col_w, sheet.height))
             box = content_bbox(col)
             crop = col.crop((box[0], box[1], box[2] + 1, box[3] + 1))
             cw, ch = crop.size
-            lcd_h = max(1, round(ch * LCD_W / cw))
+            game_w, lcd_h = game_lcd_size(cw, ch)
             hires_w, hires_h = hires_size(cw, ch)
-            crop.save(os.path.join(OUT, f"splash_{i}.png"))
+            lcd = downsample_lcd(crop, game_w, lcd_h)
+            lcd.save(os.path.join(OUT, f"splash_{i}.png"))
             hires = downsample_hires(crop, hires_w, hires_h)
             hires.save(os.path.join(OUT, f"splash_hires_{i}.png"))
             source = "splash.png"
 
         entry = {
             "frame": i,
-            "w": LCD_W,
+            "w": game_w,
             "h": lcd_h,
             "x": x,
             "y": y,
@@ -279,8 +297,8 @@ def main():
         }
         meta.append(entry)
         print(
-            f"  [{source}] splash_{i}.png {cw}×{ch} → splash_hires_{i}.png {hires_w}×{hires_h} "
-            f"@ ({x},{y}) lcd {LCD_W}×{lcd_h} {slot['label']}"
+            f"  [{source}] splash_{i}.png {game_w}×{lcd_h} (hires {hires_w}×{hires_h}) "
+            f"@ ({x},{y}) {slot['label']}"
         )
 
     meta_path = os.path.join(OUT, "splash_meta.json")

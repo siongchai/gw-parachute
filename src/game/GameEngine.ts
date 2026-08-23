@@ -158,6 +158,22 @@ export class GameEngine {
     };
   }
 
+  /** Dev capture: show one miss-splash frame with a live game scene. */
+  showMissSplashFrame(frame: number): void {
+    this.playing = true;
+    this.paused = true;
+    this.gameOver = false;
+    this.mode = "A";
+    this.score = 0;
+    this.misses = 0;
+    this.missFlashTimer = 0;
+    this.parachutists = [];
+    this.missSplashes = [MissSplash.atFrame(frame)];
+    this.boat.reset();
+    this.heli.reset();
+    this.render();
+  }
+
   destroy(): void {
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;

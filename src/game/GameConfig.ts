@@ -82,7 +82,7 @@ export const PALM = {
 export const HUD = {
   scoreX: 6,
   scoreY: 5,
-  digitAdvance: 12,
+  digitAdvance: 10,
   /** Bottom-right corner (LCD mockup); label sits above the miss icons. */
   missLabelY: GAME_HEIGHT - 19,
   missLabelW: 24,

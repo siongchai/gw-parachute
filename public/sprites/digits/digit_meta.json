@@ -1,0 +1,105 @@
+{
+  "digits": [
+    {
+      "digit": 0,
+      "lcdW": 9,
+      "lcdH": 13,
+      "glyphW": 9,
+      "sourceSize": [
+        217,
+        331
+      ]
+    },
+    {
+      "digit": 1,
+      "lcdW": 9,
+      "lcdH": 13,
+      "glyphW": 2,
+      "sourceSize": [
+        54,
+        309
+      ]
+    },
+    {
+      "digit": 2,
+      "lcdW": 9,
+      "lcdH": 13,
+      "glyphW": 8,
+      "sourceSize": [
+        215,
+        331
+      ]
+    },
+    {
+      "digit": 3,
+      "lcdW": 9,
+      "lcdH": 13,
+      "glyphW": 7,
+      "sourceSize": [
+        182,
+        331
+      ]
+    },
+    {
+      "digit": 4,
+      "lcdW": 9,
+      "lcdH": 13,
+      "glyphW": 9,
+      "sourceSize": [
+        228,
+        309
+      ]
+    },
+    {
+      "digit": 5,
+      "lcdW": 9,
+      "lcdH": 13,
+      "glyphW": 9,
+      "sourceSize": [
+        222,
+        336
+      ]
+    },
+    {
+      "digit": 6,
+      "lcdW": 9,
+      "lcdH": 13,
+      "glyphW": 9,
+      "sourceSize": [
+        227,
+        336
+      ]
+    },
+    {
+      "digit": 7,
+      "lcdW": 9,
+      "lcdH": 13,
+      "glyphW": 8,
+      "sourceSize": [
+        197,
+        323
+      ]
+    },
+    {
+      "digit": 8,
+      "lcdW": 9,
+      "lcdH": 13,
+      "glyphW": 9,
+      "sourceSize": [
+        226,
+        337
+      ]
+    },
+    {
+      "digit": 9,
+      "lcdW": 9,
+      "lcdH": 13,
+      "glyphW": 9,
+      "sourceSize": [
+        222,
+        335
+      ]
+    }
+  ],
+  "advance": 12
+}

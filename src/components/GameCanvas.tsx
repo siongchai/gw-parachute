@@ -30,7 +30,15 @@ export function GameCanvas({ callbacks, onReady }: Props) {
       onGameOver: (score) => callbacksRef.current.onGameOver?.(score),
       onNewHighScore: () => callbacksRef.current.onNewHighScore?.(),
     });
-    void engine.init().then(() => onReadyRef.current(engine));
+    void engine.init().then(() => {
+      onReadyRef.current(engine);
+      if (
+        typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).has("capture")
+      ) {
+        (window as Window & { __gameEngine?: GameEngine }).__gameEngine = engine;
+      }
+    });
 
     return () => {
       engine.destroy();

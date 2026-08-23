@@ -108,7 +108,7 @@ export type DrawOptions = {
 };
 
 const BASE_PATH = "/sprites/";
-const SPRITE_CACHE_BUST = "20260822-splash-v16";
+const SPRITE_CACHE_BUST = "20260823-digits-v2";
 const HELICOPTER_HIRES = [
   "helicopter/heli_hires_0.png",
   "helicopter/heli_hires_1.png",
@@ -138,6 +138,25 @@ const SPLASH_HIRES = [
   "splash/splash_hires_5.png",
 ] as const;
 
+const DIGIT_HIRES = [
+  "digits/digit_hires_0.png",
+  "digits/digit_hires_1.png",
+  "digits/digit_hires_2.png",
+  "digits/digit_hires_3.png",
+  "digits/digit_hires_4.png",
+  "digits/digit_hires_5.png",
+  "digits/digit_hires_6.png",
+  "digits/digit_hires_7.png",
+  "digits/digit_hires_8.png",
+  "digits/digit_hires_9.png",
+] as const;
+
+import {
+  DIGIT_LCD_H,
+  DIGIT_LCD_W,
+  digitGlyphWidth,
+} from "./digitLayout";
+
 async function loadImage(src: string): Promise<HTMLImageElement> {
   const img = new Image();
   img.src = src;
@@ -160,13 +179,14 @@ export class SpriteManager {
   private missLabelHire: HTMLImageElement | null = null;
   private gameLabelHires: (HTMLImageElement | null)[] = [];
   private splashHires: (HTMLImageElement | null)[] = [];
+  private digitHires: (HTMLImageElement | null)[] = [];
   private ready = false;
 
   async init(): Promise<void> {
     if (typeof window === "undefined") return;
 
     const entries = Object.entries(SPRITE_MANIFEST) as [SpriteId, string][];
-    const [sprites, heliHires, boatHires, missIconHire, missLabelHire, gameLabelHires, splashHires] =
+    const [sprites, heliHires, boatHires, missIconHire, missLabelHire, gameLabelHires, splashHires, digitHires] =
       await Promise.all([
       Promise.all(
         entries.map(async ([id, file]) => {
@@ -196,6 +216,11 @@ export class SpriteManager {
           loadImage(`${BASE_PATH}${file}?v=${SPRITE_CACHE_BUST}`),
         ),
       ),
+      Promise.all(
+        DIGIT_HIRES.map((file) =>
+          loadImage(`${BASE_PATH}${file}?v=${SPRITE_CACHE_BUST}`),
+        ),
+      ),
     ]);
 
     for (const [id, img] of sprites) {
@@ -215,6 +240,9 @@ export class SpriteManager {
       img.naturalWidth > 0 ? img : null,
     );
     this.splashHires = splashHires.map((img) =>
+      img.naturalWidth > 0 ? img : null,
+    );
+    this.digitHires = digitHires.map((img) =>
       img.naturalWidth > 0 ? img : null,
     );
     this.ready = true;
@@ -393,6 +421,28 @@ export class SpriteManager {
     ctx.restore();
   }
 
+  /** Score digit — smooth-scaled from hires sprites. */
+  drawDigit(
+    ctx: CanvasRenderingContext2D,
+    digit: number,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ): void {
+    const idx = Math.max(0, Math.min(DIGIT_HIRES.length - 1, digit));
+    const hires = this.digitHires[idx];
+    const fallbackId = `digit_${idx}` as SpriteId;
+    const img = hires ?? this.images.get(fallbackId);
+    if (!img?.naturalWidth) return;
+
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, x, y, w, h);
+    ctx.restore();
+  }
+
   /** Three-digit LCD score, matching the reference HUD. */
   drawScore(
     ctx: CanvasRenderingContext2D,
@@ -404,7 +454,10 @@ export class SpriteManager {
     const text = String(Math.min(999, Math.max(0, score))).padStart(3, "0");
     let ox = x;
     for (const ch of text) {
-      this.draw(ctx, `digit_${ch}` as SpriteId, ox, y);
+      const digit = Number(ch);
+      const glyphW = digitGlyphWidth(digit, DIGIT_LCD_H);
+      const drawX = ox + Math.floor((DIGIT_LCD_W - glyphW) / 2);
+      this.drawDigit(ctx, digit, drawX, y, glyphW, DIGIT_LCD_H);
       ox += advance;
     }
   }

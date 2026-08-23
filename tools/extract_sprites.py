@@ -263,8 +263,9 @@ def main():
     save(extract(LABEL_MISS, height=8), "ui", "label_miss")
 
     print("digits")
-    for i, b in enumerate(DIGITS):
-        save(digit_cell(b), "digits", f"digit_{i}")
+    from extract_digits import main as extract_digit_frames
+
+    extract_digit_frames()
 
 
 main()
