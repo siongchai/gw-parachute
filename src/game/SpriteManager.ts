@@ -45,6 +45,9 @@ export const SPRITE_MANIFEST = {
   pathR_3: "path/pathR_3.png",
   pathR_4: "path/pathR_4.png",
 
+  hang_swing_0: "parachutist/hang_swing_0.png",
+  hang_swing_1: "parachutist/hang_swing_1.png",
+
   hang_0: "parachutist/hang_0.png",
   hang_1: "parachutist/hang_1.png",
   hang_2: "parachutist/hang_2.png",
@@ -108,7 +111,7 @@ export type DrawOptions = {
 };
 
 const BASE_PATH = "/sprites/";
-const SPRITE_CACHE_BUST = "20260823-digits-v2";
+const SPRITE_CACHE_BUST = "20260823-hang-swing";
 const HELICOPTER_HIRES = [
   "helicopter/heli_hires_0.png",
   "helicopter/heli_hires_1.png",
@@ -136,6 +139,11 @@ const SPLASH_HIRES = [
   "splash/splash_hires_3.png",
   "splash/splash_hires_4.png",
   "splash/splash_hires_5.png",
+] as const;
+
+const HANG_SWING_HIRES = [
+  "parachutist/hang_swing_hires_0.png",
+  "parachutist/hang_swing_hires_1.png",
 ] as const;
 
 const DIGIT_HIRES = [
@@ -179,6 +187,7 @@ export class SpriteManager {
   private missLabelHire: HTMLImageElement | null = null;
   private gameLabelHires: (HTMLImageElement | null)[] = [];
   private splashHires: (HTMLImageElement | null)[] = [];
+  private hangSwingHires: (HTMLImageElement | null)[] = [];
   private digitHires: (HTMLImageElement | null)[] = [];
   private ready = false;
 
@@ -186,7 +195,7 @@ export class SpriteManager {
     if (typeof window === "undefined") return;
 
     const entries = Object.entries(SPRITE_MANIFEST) as [SpriteId, string][];
-    const [sprites, heliHires, boatHires, missIconHire, missLabelHire, gameLabelHires, splashHires, digitHires] =
+    const [sprites, heliHires, boatHires, missIconHire, missLabelHire, gameLabelHires, splashHires, hangSwingHires, digitHires] =
       await Promise.all([
       Promise.all(
         entries.map(async ([id, file]) => {
@@ -217,6 +226,11 @@ export class SpriteManager {
         ),
       ),
       Promise.all(
+        HANG_SWING_HIRES.map((file) =>
+          loadImage(`${BASE_PATH}${file}?v=${SPRITE_CACHE_BUST}`),
+        ),
+      ),
+      Promise.all(
         DIGIT_HIRES.map((file) =>
           loadImage(`${BASE_PATH}${file}?v=${SPRITE_CACHE_BUST}`),
         ),
@@ -240,6 +254,9 @@ export class SpriteManager {
       img.naturalWidth > 0 ? img : null,
     );
     this.splashHires = splashHires.map((img) =>
+      img.naturalWidth > 0 ? img : null,
+    );
+    this.hangSwingHires = hangSwingHires.map((img) =>
       img.naturalWidth > 0 ? img : null,
     );
     this.digitHires = digitHires.map((img) =>
@@ -368,6 +385,28 @@ export class SpriteManager {
     h: number,
   ): void {
     const img = this.missLabelHire ?? this.images.get("label_miss");
+    if (!img?.naturalWidth) return;
+
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, x, y, w, h);
+    ctx.restore();
+  }
+
+  /** Game B palm hang — smooth-scaled from hires swing sprites. */
+  drawHangSwing(
+    ctx: CanvasRenderingContext2D,
+    frame: number,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ): void {
+    const idx = Math.max(0, Math.min(HANG_SWING_HIRES.length - 1, frame));
+    const hires = this.hangSwingHires[idx];
+    const fallbackId = `hang_swing_${idx}` as SpriteId;
+    const img = hires ?? this.images.get(fallbackId);
     if (!img?.naturalWidth) return;
 
     ctx.save();

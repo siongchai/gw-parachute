@@ -8,14 +8,13 @@ import {
 } from "../game/GameConfig";
 import type { SpriteId, SpriteManager } from "../game/SpriteManager";
 
-const HANG_FRAMES: SpriteId[] = [
-  "hang_0",
-  "hang_1",
-  "hang_2",
-  "hang_3",
-  "hang_4",
-  "hang_5",
-];
+const HANG_SWING_FRAMES: SpriteId[] = ["hang_swing_0", "hang_swing_1"];
+/** Canopy apex in each swing sprite — both poses pivot from this pixel. */
+const HANG_SWING_APEX = [
+  { x: 20, y: 0 },
+  { x: 2, y: 0 },
+] as const;
+const HANG_SWING_MS = 340;
 
 let nextId = 1;
 
@@ -37,12 +36,22 @@ export class Parachutist {
 
   private stuckTimer = 0;
   private hangFrame = 0;
+  private hangAnimTimer = 0;
+  private hangAnchorX = 0;
+  private palmSnagChecked = false;
+
+  /** Right-lane Game B: one snag roll when passing the palm (path step 2). */
+  shouldRollPalmSnag(): boolean {
+    if (this.lane !== 2 || !this.isOnPath() || this.palmSnagChecked) return false;
+    if (this.pathStep < 2) return false;
+    this.palmSnagChecked = true;
+    return true;
+  }
 
   constructor(lane: Lane, fallSpeed: number) {
     this.lane = lane;
     this.stepDuration = pathStepMs(fallSpeed);
     this.vy = fallSpeed;
-    this.hangFrame = Math.floor(Math.random() * HANG_FRAMES.length);
 
     const first = DROP_PATHS[lane][0];
     this.cx = first.cx;
@@ -88,6 +97,12 @@ export class Parachutist {
     }
 
     if (this.state === "STUCK_ON_PALM") {
+      this.hangAnimTimer += dt;
+      if (this.hangAnimTimer >= HANG_SWING_MS) {
+        this.hangAnimTimer -= HANG_SWING_MS;
+        this.hangFrame = (this.hangFrame + 1) % HANG_SWING_FRAMES.length;
+      }
+
       this.stuckTimer -= dt;
       if (this.stuckTimer <= 0) {
         this.state = "FALLING";
@@ -142,8 +157,11 @@ export class Parachutist {
   stickOnPalm(delayMs: number, x: number, y: number): void {
     this.state = "STUCK_ON_PALM";
     this.stuckTimer = delayMs;
-    this.cx = x + 9;
+    this.hangAnchorX = x;
+    this.cx = x;
     this.y = y;
+    this.hangFrame = 0;
+    this.hangAnimTimer = 0;
     this.atCatch = false;
   }
 
@@ -155,8 +173,17 @@ export class Parachutist {
     if (this.state === "CAUGHT") return;
 
     if (this.state === "STUCK_ON_PALM") {
-      const { w } = sprites.size(HANG_FRAMES[this.hangFrame]);
-      sprites.draw(ctx, HANG_FRAMES[this.hangFrame], this.cx - w / 2, this.y);
+      const id = HANG_SWING_FRAMES[this.hangFrame]!;
+      const apex = HANG_SWING_APEX[this.hangFrame]!;
+      const { w, h } = sprites.size(id);
+      sprites.drawHangSwing(
+        ctx,
+        this.hangFrame,
+        Math.round(this.hangAnchorX - apex.x),
+        Math.round(this.y - apex.y),
+        w,
+        h,
+      );
       return;
     }
 

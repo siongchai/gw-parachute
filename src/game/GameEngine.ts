@@ -3,7 +3,6 @@ import { Helicopter } from "../entities/Helicopter";
 import { MissSplash } from "../entities/MissSplash";
 import { PalmTree } from "../entities/PalmTree";
 import { Parachutist } from "../entities/Parachutist";
-import { CollisionManager } from "./CollisionManager";
 import { DifficultyManager } from "./DifficultyManager";
 import {
   COLORS,
@@ -282,15 +281,12 @@ export class GameEngine {
   }
 
   private tryPalmSnag(p: Parachutist, settings: DifficultySettings): void {
-    // Outer lanes can snag on the matching palm (left = lane 0, right = lane 2).
-    if (p.lane === 1 || p.dropY > PALM.y + 28) return;
-    const palm = this.palms[p.lane === 0 ? 0 : 1];
-    if (!CollisionManager.overlaps(p.getPalmBounds(), palm.getFrondZone())) return;
+    if (!p.shouldRollPalmSnag()) return;
     if (Math.random() >= settings.palmSnagChance) return;
     const delay =
       settings.palmDropMinMs +
       Math.random() * (settings.palmDropMaxMs - settings.palmDropMinMs);
-    const hang = palm.getHangPoint();
+    const hang = this.palms[1].getHangPoint();
     p.stickOnPalm(delay, hang.x, hang.y);
   }
 

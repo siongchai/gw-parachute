@@ -577,12 +577,45 @@ body {
 }
 
 /* How to play */
+.panel.howto {
+  justify-content: flex-start;
+  gap: 1.2cqw;
+  padding-top: 2cqw;
+  padding-bottom: 1.6cqw;
+  overflow: hidden;
+}
+
 .howto-list {
   width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 1.4cqw;
   text-align: left;
+  padding-right: 0.6cqw;
+  scrollbar-width: thin;
+  scrollbar-color: var(--panel-border) rgba(0, 0, 0, 0.06);
+}
+
+.howto-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.howto-list::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 3px;
+}
+
+.howto-list::-webkit-scrollbar-thumb {
+  background: var(--panel-border);
+  border-radius: 3px;
+}
+
+.panel.howto .btn.wide {
+  flex-shrink: 0;
 }
 
 .howto-head {

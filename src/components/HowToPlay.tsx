@@ -6,7 +6,7 @@ type Props = { onBack: () => void };
 
 export function HowToPlay({ onBack }: Props) {
   return (
-    <div className="panel">
+    <div className="panel howto">
       <div className="howto-list">
         <section>
           <h3 className="howto-head red">CONTROL</h3>
@@ -52,7 +52,10 @@ export function HowToPlay({ onBack }: Props) {
           <h3 className="howto-head green">GAME B</h3>
           <div className="howto-row">
             <PixelIcon name="parachute" className="howto-icon" />
-            <p>Some parachutists get stuck in the trees before dropping again.</p>
+            <p>
+              In the right lane, some parachutists get stuck in the tree before
+              dropping again.
+            </p>
           </div>
         </section>
       </div>

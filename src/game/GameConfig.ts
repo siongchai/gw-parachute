@@ -77,6 +77,9 @@ export const PALM = {
   rightX: GAME_WIDTH - 39,
   /** Fronds top; sprites are 58px tall and root below the waterline. */
   y: WATER_Y - 48,
+  /** Canopy hook on the right-palm frond (Game B hang). */
+  hangHookX: GAME_WIDTH - 39,
+  hangHookY: WATER_Y - 48 + 10,
 } as const;
 
 export const HUD = {

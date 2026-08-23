@@ -21,11 +21,12 @@ export class PalmTree {
       : { x: GAME_WIDTH - 34, y: this.y, w: 34, h: 18 };
   }
 
-  /** Where a snagged jumper hangs. */
+  /** Where a snagged jumper hangs on the right palm fronds. */
   getHangPoint(): { x: number; y: number } {
-    return this.side === "left"
-      ? { x: parachutistXForLane(0), y: this.y + 6 }
-      : { x: parachutistXForLane(2), y: this.y + 6 };
+    if (this.side === "left") {
+      return { x: parachutistXForLane(0), y: this.y + 6 };
+    }
+    return { x: PALM.hangHookX, y: PALM.hangHookY };
   }
 
   render(ctx: CanvasRenderingContext2D, sprites: SpriteManager): void {
