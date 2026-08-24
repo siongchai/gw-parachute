@@ -15,6 +15,11 @@ const HANG_SWING_APEX = [
   { x: 1, y: 0 },
 ] as const;
 const HANG_SWING_MS_DEFAULT = 340;
+/** Time to hold the final path pose before the catch window opens. */
+const FINAL_STEP_HOLD_RATIO = 0.6;
+/** Rescue window after the final pose (then splash on miss). */
+const CATCH_WINDOW_MS = 420;
+const PALM_CATCH_WINDOW_MS = 420;
 
 let nextId = 1;
 
@@ -40,6 +45,7 @@ export class Parachutist {
   private hangSwingMs = HANG_SWING_MS_DEFAULT;
   private hangAnchorX = 0;
   private palmSnagChecked = false;
+  private missedCatch = false;
 
   /** Right-lane Game B: one snag roll when passing the palm (path step 2). */
   shouldRollPalmSnag(): boolean {
@@ -84,12 +90,21 @@ export class Parachutist {
 
   /** True while stepping through the fixed LCD path (before catch / miss). */
   isOnPath(): boolean {
-    return this.isLive() && !this.atCatch;
+    return this.isLive() && !this.atCatch && this.isPathSprite();
+  }
+
+  private isPathSprite(): boolean {
+    return /^path[CLR]_\d+$/.test(this.sprite);
   }
 
   /** True once the catch window opens (after the final path pose is shown). */
   isInCatchWindow(): boolean {
     return this.isLive() && this.atCatch;
+  }
+
+  /** True once the catch window closes without a rescue (path end → splash). */
+  missedCatchPending(): boolean {
+    return this.missedCatch;
   }
 
   get dropY(): number {
@@ -113,7 +128,7 @@ export class Parachutist {
       if (this.stuckTimer <= 0) {
         this.state = "FALLING";
         this.atCatch = true;
-        this.catchHoldMs = 500;
+        this.catchHoldMs = PALM_CATCH_WINDOW_MS;
         this.sprite = "fall_5";
         this.cx = parachutistXForLane(this.lane) + 9;
         this.vy *= 1.35;
@@ -132,17 +147,20 @@ export class Parachutist {
         this.cx = step.cx;
         this.y = step.y;
         this.sprite = step.sprite;
-        this.stepTimer = this.stepDuration;
+        this.stepTimer =
+          this.pathStep >= lastStep
+            ? Math.round(this.stepDuration * FINAL_STEP_HOLD_RATIO)
+            : this.stepDuration;
       }
       return;
     }
 
     // Hold the final path pose for one full segment before the catch window.
-    if (!this.atCatch && this.pathStep >= lastStep) {
+    if (!this.atCatch && this.pathStep >= lastStep && this.isPathSprite()) {
       this.stepTimer -= dt;
       if (this.stepTimer <= 0) {
         this.atCatch = true;
-        this.catchHoldMs = 650;
+        this.catchHoldMs = CATCH_WINDOW_MS;
       }
       return;
     }
@@ -150,13 +168,17 @@ export class Parachutist {
     if (this.atCatch) {
       this.catchHoldMs -= dt;
       if (this.catchHoldMs > 0) return;
+      this.atCatch = false;
+      if (this.isPathSprite()) {
+        this.missedCatch = true;
+        return;
+      }
     }
 
-    // Missed the catch window — drop into the water.
-    this.atCatch = false;
-    this.sprite = "fall_5";
-    this.cx = parachutistXForLane(this.lane) + 9;
-    this.y += this.vy * (dt / 1000);
+    // Palm release — fall into the water if not caught in time.
+    if (this.sprite === "fall_5") {
+      this.y += this.vy * (dt / 1000);
+    }
   }
 
   hasReachedWater(): boolean {

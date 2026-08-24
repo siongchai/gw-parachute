@@ -111,7 +111,7 @@ export type DrawOptions = {
 };
 
 const BASE_PATH = "/sprites/";
-const SPRITE_CACHE_BUST = "20260824-pathC-v1";
+const SPRITE_CACHE_BUST = "20260824-pathL-v1";
 const HELICOPTER_HIRES = [
   "helicopter/heli_hires_0.png",
   "helicopter/heli_hires_1.png",
@@ -155,14 +155,29 @@ const PATHC_SPRITE_IDS = [
   "pathC_5",
 ] as const satisfies readonly SpriteId[];
 
-function pathCHiresFile(id: (typeof PATHC_SPRITE_IDS)[number]): string {
-  const match = /^pathC_(\d+)$/.exec(id);
+const PATHL_SPRITE_IDS = [
+  "pathL_0",
+  "pathL_1",
+  "pathL_2",
+  "pathL_3",
+  "pathL_4",
+  "pathL_5",
+  "pathL_6",
+] as const satisfies readonly SpriteId[];
+
+const PATH_HIRES_SPRITE_IDS = [
+  ...PATHC_SPRITE_IDS,
+  ...PATHL_SPRITE_IDS,
+] as const satisfies readonly SpriteId[];
+
+function pathHiresFile(id: SpriteId): string {
+  const match = /^path([LC])_(\d+)$/.exec(id);
   if (!match) return "";
-  return `path/pathC_hires_${match[1]}.png`;
+  return `path/path${match[1]}_hires_${match[2]}.png`;
 }
 
 export function hasPathHires(id: SpriteId): boolean {
-  return /^pathC_\d+$/.test(id);
+  return /^path[LC]_\d+$/.test(id);
 }
 
 const DIGIT_HIRES = [
@@ -207,7 +222,7 @@ export class SpriteManager {
   private gameLabelHires: (HTMLImageElement | null)[] = [];
   private splashHires: (HTMLImageElement | null)[] = [];
   private hangSwingHires: (HTMLImageElement | null)[] = [];
-  private pathCHires = new Map<SpriteId, HTMLImageElement | null>();
+  private pathHires = new Map<SpriteId, HTMLImageElement | null>();
   private digitHires: (HTMLImageElement | null)[] = [];
   private ready = false;
 
@@ -215,7 +230,7 @@ export class SpriteManager {
     if (typeof window === "undefined") return;
 
     const entries = Object.entries(SPRITE_MANIFEST) as [SpriteId, string][];
-    const [sprites, heliHires, boatHires, missIconHire, missLabelHire, gameLabelHires, splashHires, hangSwingHires, pathCHires, digitHires] =
+    const [sprites, heliHires, boatHires, missIconHire, missLabelHire, gameLabelHires, splashHires, hangSwingHires, pathHires, digitHires] =
       await Promise.all([
       Promise.all(
         entries.map(async ([id, file]) => {
@@ -251,8 +266,8 @@ export class SpriteManager {
         ),
       ),
       Promise.all(
-        PATHC_SPRITE_IDS.map(async (id) => {
-          const file = pathCHiresFile(id);
+        PATH_HIRES_SPRITE_IDS.map(async (id) => {
+          const file = pathHiresFile(id);
           const img = await loadImage(`${BASE_PATH}${file}?v=${SPRITE_CACHE_BUST}`);
           return [id, img] as const;
         }),
@@ -286,8 +301,8 @@ export class SpriteManager {
     this.hangSwingHires = hangSwingHires.map((img) =>
       img.naturalWidth > 0 ? img : null,
     );
-    this.pathCHires = new Map(
-      pathCHires.map(([id, img]) => [id, img.naturalWidth > 0 ? img : null]),
+    this.pathHires = new Map(
+      pathHires.map(([id, img]) => [id, img.naturalWidth > 0 ? img : null]),
     );
     this.digitHires = digitHires.map((img) =>
       img.naturalWidth > 0 ? img : null,
@@ -433,7 +448,7 @@ export class SpriteManager {
     w: number,
     h: number,
   ): void {
-    const hires = this.pathCHires.get(id);
+    const hires = this.pathHires.get(id);
     const img = hires ?? this.images.get(id);
     if (!img?.naturalWidth) return;
 

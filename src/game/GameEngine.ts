@@ -246,6 +246,12 @@ export class GameEngine {
         }
       }
 
+      if (wasLive && p.missedCatchPending()) {
+        p.markMissed();
+        this.beginMissSequence(p.lane);
+        continue;
+      }
+
       if (wasLive && p.hasReachedWater()) {
         p.markMissed();
         this.beginMissSequence(p.lane);
