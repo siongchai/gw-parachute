@@ -67,8 +67,8 @@ export const HELICOPTER = {
   width: 40,
   height: 26,
   /** Fixed top-right corner (LCD mockup). */
-  x: GAME_WIDTH - 44,
-  y: 4,
+  x: 122,
+  y: 2,
   rotorFrameMs: 90,
 } as const;
 

@@ -45,6 +45,7 @@ const shots = [
   { lanes: [0], file: "path_ingame_L_arc.png", label: "path L arc", ghost: true, overlay: true },
   { lanes: [0], file: "path_ingame_L_arc_gameplay.png", label: "path L arc (gameplay)", ghost: false, overlay: false },
   { lanes: [1], file: "path_ingame_C_arc.png", label: "path C arc", ghost: true, overlay: true },
+  { lanes: [1], file: "path_ingame_C_arc_gameplay.png", label: "path C arc (gameplay)", ghost: false, overlay: false },
   { lanes: [0, 1], file: "path_ingame_LC_arc.png", label: "path L + C arcs", ghost: true, overlay: true },
 ];
 

@@ -1,0 +1,50 @@
+{
+  "anchor": {
+    "step0": [
+      120,
+      8
+    ],
+    "step5": [
+      82,
+      57
+    ]
+  },
+  "steps": [
+    {
+      "step": 0,
+      "cx": 120,
+      "y": 8,
+      "sprite": "pathC_0"
+    },
+    {
+      "step": 1,
+      "cx": 113,
+      "y": 6,
+      "sprite": "pathC_1"
+    },
+    {
+      "step": 2,
+      "cx": 104,
+      "y": 8,
+      "sprite": "pathC_2"
+    },
+    {
+      "step": 3,
+      "cx": 92,
+      "y": 20,
+      "sprite": "pathC_3"
+    },
+    {
+      "step": 4,
+      "cx": 86,
+      "y": 36,
+      "sprite": "pathC_4"
+    },
+    {
+      "step": 5,
+      "cx": 82,
+      "y": 57,
+      "sprite": "pathC_5"
+    }
+  ]
+}

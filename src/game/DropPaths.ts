@@ -24,14 +24,14 @@ export const DROP_PATHS: Record<Lane, readonly DropStep[]> = {
     { cx: 52, y: 38, sprite: "pathL_5" },
     { cx: 48, y: 57, sprite: "pathL_6" },
   ],
-  /** Centre — 6 steps to lane 82. */
+  /** Centre — 6 steps; arc tuned from pathC.png reference. */
   1: [
-    { cx: 116, y: 18, sprite: "pathC_0" },
-    { cx: 102, y: 25, sprite: "pathC_1" },
-    { cx: 90, y: 34, sprite: "pathC_2" },
-    { cx: 82, y: 41, sprite: "pathC_3" },
-    { cx: 80, y: 50, sprite: "pathC_4" },
-    { cx: laneCenterX(1), y: 57, sprite: "pathC_5" },
+    { cx: 123, y: 10, sprite: "pathC_0" },
+    { cx: 113, y: 8, sprite: "pathC_1" },
+    { cx: 105, y: 8, sprite: "pathC_2" },
+    { cx: 92, y: 20, sprite: "pathC_3" },
+    { cx: 86, y: 36, sprite: "pathC_4" },
+    { cx: 82, y: 57, sprite: "pathC_5" },
   ],
   /** Right — 5 steps, near-vertical drop under the helicopter to lane 116. */
   2: [
