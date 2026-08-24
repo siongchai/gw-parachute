@@ -14,15 +14,15 @@ export type DropStep = {
  * the helicopter door down to each boat lane.
  */
 export const DROP_PATHS: Record<Lane, readonly DropStep[]> = {
-  /** Left — 7 steps, longest arc from the helicopter across to lane 48. */
+  /** Left — 7 steps; arc tuned from pathL.png reference. */
   0: [
-    { cx: 116, y: 18, sprite: "pathL_0" },
-    { cx: 99, y: 24, sprite: "pathL_1" },
-    { cx: 78, y: 30, sprite: "pathL_2" },
-    { cx: 60, y: 37, sprite: "pathL_3" },
-    { cx: 48, y: 44, sprite: "pathL_4" },
-    { cx: 46, y: 50, sprite: "pathL_5" },
-    { cx: laneCenterX(0), y: 57, sprite: "pathL_6" },
+    { cx: 120, y: 8, sprite: "pathL_0" },
+    { cx: 108, y: 8, sprite: "pathL_1" },
+    { cx: 90, y: 9, sprite: "pathL_2" },
+    { cx: 77, y: 12, sprite: "pathL_3" },
+    { cx: 62, y: 22, sprite: "pathL_4" },
+    { cx: 52, y: 38, sprite: "pathL_5" },
+    { cx: 48, y: 57, sprite: "pathL_6" },
   ],
   /** Centre — 6 steps to lane 82. */
   1: [

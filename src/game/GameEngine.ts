@@ -14,10 +14,12 @@ import {
   BOAT,
   WATER_Y,
   PALM,
+  boatXForLane,
   type DifficultySettings,
   type GameMode,
   type Lane,
 } from "./GameConfig";
+import { PATH_STEP_COUNT, DROP_PATHS } from "./DropPaths";
 import { SpriteManager, type SpriteId } from "./SpriteManager";
 
 export type EngineSnapshot = {
@@ -77,6 +79,8 @@ export class GameEngine {
   private raf = 0;
   private ready = false;
   private callbacks: EngineCallbacks = {};
+  /** Dev capture: draw path arc overlays for these lanes. */
+  private devPathArcLanes: Lane[] | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     const ctx = canvas.getContext("2d", { alpha: false });
@@ -168,9 +172,100 @@ export class GameEngine {
     this.missFlashTimer = 0;
     this.parachutists = [];
     this.missSplashes = [MissSplash.atFrame(frame)];
+    this.devPathArcLanes = null;
     this.boat.reset();
     this.heli.reset();
     this.render();
+  }
+
+  /** Dev capture: freeze a parachutist on one drop-path step. */
+  showPathStep(lane: Lane, stepIndex: number): void {
+    this.playing = true;
+    this.paused = true;
+    this.gameOver = false;
+    this.mode = "A";
+    this.score = 0;
+    this.misses = 0;
+    this.missFlashTimer = 0;
+    this.missSplashes = [];
+    this.parachutists = [Parachutist.atPathStep(lane, stepIndex)];
+    this.boat.reset();
+    this.heli.reset();
+
+    const lastStep = PATH_STEP_COUNT[lane] - 1;
+    const onFinalStep = stepIndex >= lastStep;
+    const boatLane = onFinalStep ? lane : ((lane + 1) % 3) as Lane;
+    this.boat.lane = boatLane;
+    this.boat.x = boatXForLane(boatLane);
+
+    this.devPathArcLanes = null;
+    this.render();
+  }
+
+  /**
+   * Dev capture: show every step along one or more drop paths at once
+   * so the arc is visible in a single frame.
+   */
+  showPathArc(
+    lanes: Lane | Lane[],
+    options: { ghost?: boolean; overlay?: boolean } = {},
+  ): void {
+    const laneList = Array.isArray(lanes) ? lanes : [lanes];
+    const ghost = options.ghost ?? true;
+    const overlay = options.overlay ?? true;
+    this.playing = true;
+    this.paused = true;
+    this.gameOver = false;
+    this.mode = "A";
+    this.score = 0;
+    this.misses = 0;
+    this.missFlashTimer = 0;
+    this.missSplashes = [];
+    this.devPathArcLanes = overlay ? laneList : null;
+    this.parachutists = [];
+
+    for (const lane of laneList) {
+      for (let step = 0; step < PATH_STEP_COUNT[lane]; step++) {
+        this.parachutists.push(Parachutist.atPathStep(lane, step, 20, ghost));
+      }
+    }
+
+    this.boat.reset();
+    this.boat.lane = 2;
+    this.boat.x = boatXForLane(2);
+    this.heli.reset();
+    this.render();
+  }
+
+  private drawPathArcOverlay(lane: Lane): void {
+    const path = DROP_PATHS[lane];
+    const ctx = this.ctx;
+    const stroke =
+      lane === 0 ? "#b03030" : lane === 1 ? "#2040a0" : "#208040";
+    const dot = lane === 0 ? "#e04040" : lane === 1 ? "#3060d0" : "#30a050";
+
+    ctx.save();
+    ctx.strokeStyle = stroke;
+    ctx.fillStyle = dot;
+    ctx.lineWidth = 1.25;
+    ctx.setLineDash([3, 2]);
+
+    ctx.beginPath();
+    for (let i = 0; i < path.length; i++) {
+      const { cx, y } = path[i]!;
+      const py = y + 9;
+      if (i === 0) ctx.moveTo(cx, py);
+      else ctx.lineTo(cx, py);
+    }
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+    for (const { cx, y } of path) {
+      ctx.beginPath();
+      ctx.arc(cx, y + 9, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   destroy(): void {
@@ -360,8 +455,15 @@ export class GameEngine {
     }
 
     this.heli.render(ctx, this.sprites);
-    this.boat.render(ctx, this.sprites);
+    if (!this.devPathArcLanes) {
+      this.boat.render(ctx, this.sprites);
+    }
     for (const p of this.parachutists) p.render(ctx, this.sprites);
+    if (this.devPathArcLanes) {
+      for (const lane of this.devPathArcLanes) {
+        this.drawPathArcOverlay(lane);
+      }
+    }
     for (const s of this.missSplashes) s.render(ctx, this.sprites);
 
     this.sprites.drawScore(ctx, this.score, HUD.scoreX, HUD.scoreY, HUD.digitAdvance);

@@ -46,6 +46,7 @@ export class Parachutist {
   private hangAnchorX = 0;
   private palmSnagChecked = false;
   private missedCatch = false;
+  private ghost = false;
 
   /** Right-lane Game B: one snag roll when passing the palm (path step 2). */
   shouldRollPalmSnag(): boolean {
@@ -65,6 +66,41 @@ export class Parachutist {
     this.y = first.y;
     this.sprite = first.sprite;
     this.stepTimer = this.stepDuration;
+  }
+
+  /** Dev capture — freeze on a specific LCD path step. */
+  static atPathStep(
+    lane: Lane,
+    stepIndex: number,
+    fallSpeed = 20,
+    ghost = false,
+  ): Parachutist {
+    const p = new Parachutist(lane, fallSpeed);
+    p.ghost = ghost;
+    p.freezeAtPathStep(stepIndex);
+    return p;
+  }
+
+  freezeAtPathStep(stepIndex: number): void {
+    const path = DROP_PATHS[this.lane];
+    const idx = Math.max(0, Math.min(path.length - 1, stepIndex));
+    const step = path[idx]!;
+    this.pathStep = idx;
+    this.cx = step.cx;
+    this.y = step.y;
+    this.sprite = step.sprite;
+    this.stepTimer = this.stepDuration;
+    this.atCatch = false;
+    this.catchHoldMs = 0;
+    this.missedCatch = false;
+  }
+
+  get pathStepIndex(): number {
+    return this.pathStep;
+  }
+
+  get isFinalPathStep(): boolean {
+    return this.pathStep >= DROP_PATHS[this.lane].length - 1;
   }
 
   getCatchBounds(): Rect {
@@ -227,10 +263,12 @@ export class Parachutist {
     const { w, h } = sprites.size(this.sprite);
     const x = Math.round(this.cx - w / 2);
     const y = Math.round(this.y);
+    if (this.ghost) ctx.globalAlpha = 0.52;
     if (hasPathHires(this.sprite)) {
       sprites.drawPathSprite(ctx, this.sprite, x, y, w, h);
     } else {
       sprites.draw(ctx, this.sprite, x, y);
     }
+    if (this.ghost) ctx.globalAlpha = 1;
   }
 }
