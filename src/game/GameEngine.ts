@@ -235,7 +235,7 @@ export class GameEngine {
         this.tryPalmSnag(p, settings);
       }
 
-      if (p.isLive() && p.dropY + 18 >= BOAT.y + BOAT.catchTop) {
+      if (p.isInCatchWindow() && p.dropY + 18 >= BOAT.y + BOAT.catchTop) {
         if (p.lane === this.boat.lane) {
           p.markCaught();
           this.score += 1;
@@ -354,8 +354,8 @@ export class GameEngine {
     }
 
     this.heli.render(ctx, this.sprites);
-    for (const p of this.parachutists) p.render(ctx, this.sprites);
     this.boat.render(ctx, this.sprites);
+    for (const p of this.parachutists) p.render(ctx, this.sprites);
     for (const s of this.missSplashes) s.render(ctx, this.sprites);
 
     this.sprites.drawScore(ctx, this.score, HUD.scoreX, HUD.scoreY, HUD.digitAdvance);

@@ -6,7 +6,7 @@ import {
   type Lane,
   type ParachutistState,
 } from "../game/GameConfig";
-import type { SpriteId, SpriteManager } from "../game/SpriteManager";
+import { hasPathHires, type SpriteId, type SpriteManager } from "../game/SpriteManager";
 
 const HANG_SWING_FRAMES: SpriteId[] = ["hang_swing_0", "hang_swing_1"];
 /** Canopy apex in each swing sprite — both poses pivot from this pixel. */
@@ -87,6 +87,11 @@ export class Parachutist {
     return this.isLive() && !this.atCatch;
   }
 
+  /** True once the catch window opens (after the final path pose is shown). */
+  isInCatchWindow(): boolean {
+    return this.isLive() && this.atCatch;
+  }
+
   get dropY(): number {
     return this.y;
   }
@@ -117,8 +122,9 @@ export class Parachutist {
     }
 
     const path = DROP_PATHS[this.lane];
+    const lastStep = path.length - 1;
 
-    if (!this.atCatch && this.pathStep < path.length - 1) {
+    if (!this.atCatch && this.pathStep < lastStep) {
       this.stepTimer -= dt;
       if (this.stepTimer <= 0) {
         this.pathStep += 1;
@@ -126,12 +132,17 @@ export class Parachutist {
         this.cx = step.cx;
         this.y = step.y;
         this.sprite = step.sprite;
-        this.stepTimer += this.stepDuration;
+        this.stepTimer = this.stepDuration;
+      }
+      return;
+    }
 
-        if (this.pathStep >= path.length - 1) {
-          this.atCatch = true;
-          this.catchHoldMs = 650;
-        }
+    // Hold the final path pose for one full segment before the catch window.
+    if (!this.atCatch && this.pathStep >= lastStep) {
+      this.stepTimer -= dt;
+      if (this.stepTimer <= 0) {
+        this.atCatch = true;
+        this.catchHoldMs = 650;
       }
       return;
     }
@@ -142,13 +153,15 @@ export class Parachutist {
     }
 
     // Missed the catch window — drop into the water.
+    this.atCatch = false;
     this.sprite = "fall_5";
     this.cx = parachutistXForLane(this.lane) + 9;
     this.y += this.vy * (dt / 1000);
   }
 
   hasReachedWater(): boolean {
-    return this.isLive() && this.y + 22 >= WATER_Y + 4;
+    if (!this.isLive() || this.isOnPath() || this.isInCatchWindow()) return false;
+    return this.y + 22 >= WATER_Y + 4;
   }
 
   markMissed(): void {
@@ -189,7 +202,13 @@ export class Parachutist {
       return;
     }
 
-    const { w } = sprites.size(this.sprite);
-    sprites.draw(ctx, this.sprite, Math.round(this.cx - w / 2), Math.round(this.y));
+    const { w, h } = sprites.size(this.sprite);
+    const x = Math.round(this.cx - w / 2);
+    const y = Math.round(this.y);
+    if (hasPathHires(this.sprite)) {
+      sprites.drawPathSprite(ctx, this.sprite, x, y, w, h);
+    } else {
+      sprites.draw(ctx, this.sprite, x, y);
+    }
   }
 }

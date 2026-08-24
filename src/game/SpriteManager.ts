@@ -111,7 +111,7 @@ export type DrawOptions = {
 };
 
 const BASE_PATH = "/sprites/";
-const SPRITE_CACHE_BUST = "20260823-hang-swing-v3";
+const SPRITE_CACHE_BUST = "20260824-pathC-v1";
 const HELICOPTER_HIRES = [
   "helicopter/heli_hires_0.png",
   "helicopter/heli_hires_1.png",
@@ -145,6 +145,25 @@ const HANG_SWING_HIRES = [
   "parachutist/hang_swing_hires_0.png",
   "parachutist/hang_swing_hires_1.png",
 ] as const;
+
+const PATHC_SPRITE_IDS = [
+  "pathC_0",
+  "pathC_1",
+  "pathC_2",
+  "pathC_3",
+  "pathC_4",
+  "pathC_5",
+] as const satisfies readonly SpriteId[];
+
+function pathCHiresFile(id: (typeof PATHC_SPRITE_IDS)[number]): string {
+  const match = /^pathC_(\d+)$/.exec(id);
+  if (!match) return "";
+  return `path/pathC_hires_${match[1]}.png`;
+}
+
+export function hasPathHires(id: SpriteId): boolean {
+  return /^pathC_\d+$/.test(id);
+}
 
 const DIGIT_HIRES = [
   "digits/digit_hires_0.png",
@@ -188,6 +207,7 @@ export class SpriteManager {
   private gameLabelHires: (HTMLImageElement | null)[] = [];
   private splashHires: (HTMLImageElement | null)[] = [];
   private hangSwingHires: (HTMLImageElement | null)[] = [];
+  private pathCHires = new Map<SpriteId, HTMLImageElement | null>();
   private digitHires: (HTMLImageElement | null)[] = [];
   private ready = false;
 
@@ -195,7 +215,7 @@ export class SpriteManager {
     if (typeof window === "undefined") return;
 
     const entries = Object.entries(SPRITE_MANIFEST) as [SpriteId, string][];
-    const [sprites, heliHires, boatHires, missIconHire, missLabelHire, gameLabelHires, splashHires, hangSwingHires, digitHires] =
+    const [sprites, heliHires, boatHires, missIconHire, missLabelHire, gameLabelHires, splashHires, hangSwingHires, pathCHires, digitHires] =
       await Promise.all([
       Promise.all(
         entries.map(async ([id, file]) => {
@@ -231,6 +251,13 @@ export class SpriteManager {
         ),
       ),
       Promise.all(
+        PATHC_SPRITE_IDS.map(async (id) => {
+          const file = pathCHiresFile(id);
+          const img = await loadImage(`${BASE_PATH}${file}?v=${SPRITE_CACHE_BUST}`);
+          return [id, img] as const;
+        }),
+      ),
+      Promise.all(
         DIGIT_HIRES.map((file) =>
           loadImage(`${BASE_PATH}${file}?v=${SPRITE_CACHE_BUST}`),
         ),
@@ -258,6 +285,9 @@ export class SpriteManager {
     );
     this.hangSwingHires = hangSwingHires.map((img) =>
       img.naturalWidth > 0 ? img : null,
+    );
+    this.pathCHires = new Map(
+      pathCHires.map(([id, img]) => [id, img.naturalWidth > 0 ? img : null]),
     );
     this.digitHires = digitHires.map((img) =>
       img.naturalWidth > 0 ? img : null,
@@ -385,6 +415,26 @@ export class SpriteManager {
     h: number,
   ): void {
     const img = this.missLabelHire ?? this.images.get("label_miss");
+    if (!img?.naturalWidth) return;
+
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, x, y, w, h);
+    ctx.restore();
+  }
+
+  /** Drop-path pose — smooth-scaled from hi-res when available. */
+  drawPathSprite(
+    ctx: CanvasRenderingContext2D,
+    id: SpriteId,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ): void {
+    const hires = this.pathCHires.get(id);
+    const img = hires ?? this.images.get(id);
     if (!img?.naturalWidth) return;
 
     ctx.save();
