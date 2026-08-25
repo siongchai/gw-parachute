@@ -111,7 +111,7 @@ export type DrawOptions = {
 };
 
 const BASE_PATH = "/sprites/";
-const SPRITE_CACHE_BUST = "20260824-pathL-v1";
+const SPRITE_CACHE_BUST = "20260825-pathR-v1";
 const HELICOPTER_HIRES = [
   "helicopter/heli_hires_0.png",
   "helicopter/heli_hires_1.png",
@@ -165,19 +165,28 @@ const PATHL_SPRITE_IDS = [
   "pathL_6",
 ] as const satisfies readonly SpriteId[];
 
+const PATHR_SPRITE_IDS = [
+  "pathR_0",
+  "pathR_1",
+  "pathR_2",
+  "pathR_3",
+  "pathR_4",
+] as const satisfies readonly SpriteId[];
+
 const PATH_HIRES_SPRITE_IDS = [
   ...PATHC_SPRITE_IDS,
   ...PATHL_SPRITE_IDS,
+  ...PATHR_SPRITE_IDS,
 ] as const satisfies readonly SpriteId[];
 
 function pathHiresFile(id: SpriteId): string {
-  const match = /^path([LC])_(\d+)$/.exec(id);
+  const match = /^path([LCR])_(\d+)$/.exec(id);
   if (!match) return "";
   return `path/path${match[1]}_hires_${match[2]}.png`;
 }
 
 export function hasPathHires(id: SpriteId): boolean {
-  return /^path[LC]_\d+$/.test(id);
+  return /^path[LCR]_\d+$/.test(id);
 }
 
 const DIGIT_HIRES = [

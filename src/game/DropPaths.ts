@@ -31,15 +31,15 @@ export const DROP_PATHS: Record<Lane, readonly DropStep[]> = {
     { cx: 105, y: 8, sprite: "pathC_2" },
     { cx: 92, y: 20, sprite: "pathC_3" },
     { cx: 86, y: 36, sprite: "pathC_4" },
-    { cx: 82, y: 57, sprite: "pathC_5" },
+    { cx: 84, y: 55, sprite: "pathC_5" },
   ],
   /** Right — 5 steps, near-vertical drop under the helicopter to lane 116. */
   2: [
-    { cx: 116, y: 18, sprite: "pathR_0" },
-    { cx: 116, y: 27, sprite: "pathR_1" },
-    { cx: 110, y: 37, sprite: "pathR_2" },
-    { cx: 109, y: 47, sprite: "pathR_3" },
-    { cx: laneCenterX(2), y: 57, sprite: "pathR_4" },
+    { cx: 127, y: 18, sprite: "pathR_0" },
+    { cx: 117, y: 16, sprite: "pathR_1" },
+    { cx: 105, y: 27, sprite: "pathR_2" },
+    { cx: 109, y: 40, sprite: "pathR_3" },
+    { cx: 115, y: 57, sprite: "pathR_4" },
   ],
 };
 

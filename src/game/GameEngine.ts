@@ -81,6 +81,8 @@ export class GameEngine {
   private callbacks: EngineCallbacks = {};
   /** Dev capture: draw path arc overlays for these lanes. */
   private devPathArcLanes: Lane[] | null = null;
+  /** Dev capture: render boat during path arc preview. */
+  private devPathArcShowBoat = false;
 
   constructor(canvas: HTMLCanvasElement) {
     const ctx = canvas.getContext("2d", { alpha: false });
@@ -173,6 +175,7 @@ export class GameEngine {
     this.parachutists = [];
     this.missSplashes = [MissSplash.atFrame(frame)];
     this.devPathArcLanes = null;
+    this.devPathArcShowBoat = false;
     this.boat.reset();
     this.heli.reset();
     this.render();
@@ -199,6 +202,7 @@ export class GameEngine {
     this.boat.x = boatXForLane(boatLane);
 
     this.devPathArcLanes = null;
+    this.devPathArcShowBoat = false;
     this.render();
   }
 
@@ -208,11 +212,20 @@ export class GameEngine {
    */
   showPathArc(
     lanes: Lane | Lane[],
-    options: { ghost?: boolean; overlay?: boolean } = {},
+    options: {
+      ghost?: boolean;
+      overlay?: boolean;
+      /** Draw the rescue boat under the catch lane (default: true for a single lane). */
+      boat?: boolean;
+      boatLane?: Lane;
+    } = {},
   ): void {
     const laneList = Array.isArray(lanes) ? lanes : [lanes];
     const ghost = options.ghost ?? true;
     const overlay = options.overlay ?? true;
+    const showBoat = options.boat ?? laneList.length === 1;
+    const boatLane =
+      options.boatLane ?? (laneList.length === 1 ? laneList[0]! : (2 as Lane));
     this.playing = true;
     this.paused = true;
     this.gameOver = false;
@@ -222,6 +235,7 @@ export class GameEngine {
     this.missFlashTimer = 0;
     this.missSplashes = [];
     this.devPathArcLanes = overlay ? laneList : null;
+    this.devPathArcShowBoat = showBoat;
     this.parachutists = [];
 
     for (const lane of laneList) {
@@ -231,8 +245,8 @@ export class GameEngine {
     }
 
     this.boat.reset();
-    this.boat.lane = 2;
-    this.boat.x = boatXForLane(2);
+    this.boat.lane = boatLane;
+    this.boat.x = boatXForLane(boatLane);
     this.heli.reset();
     this.render();
   }
@@ -455,7 +469,7 @@ export class GameEngine {
     }
 
     this.heli.render(ctx, this.sprites);
-    if (!this.devPathArcLanes) {
+    if (!this.devPathArcLanes || this.devPathArcShowBoat) {
       this.boat.render(ctx, this.sprites);
     }
     for (const p of this.parachutists) p.render(ctx, this.sprites);

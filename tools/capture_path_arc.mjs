@@ -44,17 +44,23 @@ await new Promise((r) => setTimeout(r, 400));
 const shots = [
   { lanes: [0], file: "path_ingame_L_arc.png", label: "path L arc", ghost: true, overlay: true },
   { lanes: [0], file: "path_ingame_L_arc_gameplay.png", label: "path L arc (gameplay)", ghost: false, overlay: false },
+  { lanes: [0], file: "path_ingame_L_arc_boat.png", label: "path L arc + boat", ghost: false, overlay: true, boat: true },
   { lanes: [1], file: "path_ingame_C_arc.png", label: "path C arc", ghost: true, overlay: true },
   { lanes: [1], file: "path_ingame_C_arc_gameplay.png", label: "path C arc (gameplay)", ghost: false, overlay: false },
+  { lanes: [1], file: "path_ingame_C_arc_boat.png", label: "path C arc + boat", ghost: false, overlay: true, boat: true },
+  { lanes: [2], file: "path_ingame_R_arc.png", label: "path R arc", ghost: true, overlay: true },
+  { lanes: [2], file: "path_ingame_R_arc_gameplay.png", label: "path R arc (gameplay)", ghost: false, overlay: false },
+  { lanes: [2], file: "path_ingame_R_arc_boat.png", label: "path R arc + boat", ghost: false, overlay: true, boat: true },
   { lanes: [0, 1], file: "path_ingame_LC_arc.png", label: "path L + C arcs", ghost: true, overlay: true },
+  { lanes: [0, 1, 2], file: "path_ingame_LCR_arc.png", label: "path L + C + R arcs", ghost: true, overlay: true },
 ];
 
-for (const { lanes, file, label, ghost, overlay } of shots) {
+for (const { lanes, file, label, ghost, overlay, boat } of shots) {
   await page.evaluate(
-    ({ laneList, ghost, overlay }) => {
-      window.__gameEngine.showPathArc(laneList, { ghost, overlay });
+    ({ laneList, ghost, overlay, boat }) => {
+      window.__gameEngine.showPathArc(laneList, { ghost, overlay, boat });
     },
-    { laneList: lanes, ghost, overlay },
+    { laneList: lanes, ghost, overlay, boat },
   );
   await new Promise((r) => setTimeout(r, 250));
 

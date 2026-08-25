@@ -1,0 +1,57 @@
+{
+  "pathR_0": {
+    "source": "pathR_0.png",
+    "lcd": [
+      9,
+      10
+    ],
+    "hires": [
+      101,
+      116
+    ]
+  },
+  "pathR_1": {
+    "source": "pathR_1.png",
+    "lcd": [
+      12,
+      17
+    ],
+    "hires": [
+      130,
+      199
+    ]
+  },
+  "pathR_2": {
+    "source": "pathR_2.png",
+    "lcd": [
+      16,
+      18
+    ],
+    "hires": [
+      176,
+      207
+    ]
+  },
+  "pathR_3": {
+    "source": "pathR_3.png",
+    "lcd": [
+      18,
+      20
+    ],
+    "hires": [
+      210,
+      232
+    ]
+  },
+  "pathR_4": {
+    "source": "pathR_4.png",
+    "lcd": [
+      20,
+      20
+    ],
+    "hires": [
+      214,
+      216
+    ]
+  }
+}
