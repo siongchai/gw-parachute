@@ -397,6 +397,7 @@ export class GameEngine {
 
   private tryPalmSnag(p: Parachutist, settings: DifficultySettings): void {
     if (!p.shouldRollPalmSnag()) return;
+    if (this.parachutists.some((other) => other.isStuckOnPalm())) return;
     if (Math.random() >= settings.palmSnagChance) return;
     const { hangMs, swingMs } = this.rollPalmHang();
     const hang = this.palms[1].getHangPoint();

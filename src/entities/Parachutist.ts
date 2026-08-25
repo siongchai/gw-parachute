@@ -1,7 +1,6 @@
 import type { Rect } from "../game/CollisionManager";
 import { DROP_PATHS, pathStepMs } from "../game/DropPaths";
 import {
-  parachutistXForLane,
   WATER_Y,
   type Lane,
   type ParachutistState,
@@ -19,7 +18,8 @@ const HANG_SWING_MS_DEFAULT = 340;
 const FINAL_STEP_HOLD_RATIO = 0.6;
 /** Rescue window after the final pose (then splash on miss). */
 const CATCH_WINDOW_MS = 420;
-const PALM_CATCH_WINDOW_MS = 420;
+/** Right-lane Game B: resume the drop path here after a palm release. */
+const PALM_RELEASE_PATH_STEP = 3;
 
 let nextId = 1;
 
@@ -124,6 +124,10 @@ export class Parachutist {
     return this.state === "FALLING";
   }
 
+  isStuckOnPalm(): boolean {
+    return this.state === "STUCK_ON_PALM";
+  }
+
   /** True while stepping through the fixed LCD path (before catch / miss). */
   isOnPath(): boolean {
     return this.isLive() && !this.atCatch && this.isPathSprite();
@@ -163,11 +167,18 @@ export class Parachutist {
       this.stuckTimer -= dt;
       if (this.stuckTimer <= 0) {
         this.state = "FALLING";
-        this.atCatch = true;
-        this.catchHoldMs = PALM_CATCH_WINDOW_MS;
-        this.sprite = "fall_5";
-        this.cx = parachutistXForLane(this.lane) + 9;
-        this.vy *= 1.35;
+        this.atCatch = false;
+        this.catchHoldMs = 0;
+        this.missedCatch = false;
+
+        const path = DROP_PATHS[this.lane];
+        const resumeStep = Math.min(PALM_RELEASE_PATH_STEP, path.length - 1);
+        const step = path[resumeStep]!;
+        this.pathStep = resumeStep;
+        this.cx = step.cx;
+        this.y = step.y;
+        this.sprite = step.sprite;
+        this.stepTimer = this.stepDuration;
       }
       return;
     }
@@ -209,11 +220,6 @@ export class Parachutist {
         this.missedCatch = true;
         return;
       }
-    }
-
-    // Palm release — fall into the water if not caught in time.
-    if (this.sprite === "fall_5") {
-      this.y += this.vy * (dt / 1000);
     }
   }
 
